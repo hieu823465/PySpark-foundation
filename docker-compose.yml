@@ -1,0 +1,31 @@
+services:
+  pyspark:
+    build: .
+    container_name: pyspark-101
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      - PYSPARK_PYTHON=python3
+      - PYSPARK_DRIVER_PYTHON=python3
+      - SPARK_LOCAL_IP=127.0.0.1
+    ports:
+      - "4040:4040" # Spark UI
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  # Optional: Run Jupyter notebook
+  jupyter:
+    build: .
+    container_name: pyspark-jupyter
+    volumes:
+      - .:/app
+    ports:
+      - "8888:8888"
+      - "4041:4040" # Spark UI for Jupyter
+    command: >
+      jupyter lab --ip=0.0.0.0 --port=8888 --no-browser  --allow-root --NotebookApp.token='' --NotebookApp.password=''
+    profiles:
+      - jupyter # Only starts with: docker compose --profile jupyter up
